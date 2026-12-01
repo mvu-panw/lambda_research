@@ -24,7 +24,7 @@
   <main>
     <div class="page-header">
       <h1>Architecture</h1>
-      <p>Lambda's two published topologies, redrawn from their security-posture docs, with where PANW enforcement points land.</p>
+      <p>Lambda's two published topologies, redrawn from their security-posture docs, with where PANW enforcement points land, plus how an OVN-based tenant SDN hands traffic to the edge.</p>
     </div>
 
     <div class="banner">
@@ -110,6 +110,86 @@
             <p class="note">Talk track: 1CC is a multi-tenant service. Lambda's own platform security, including the shared edge, head-node exposure, and tenant isolation evidence for enterprise buyers, is a different sale from the per-customer firewalls in Private Cloud.</p>
           </div>
         </div>
+      </div>
+    </div>
+
+    <p class="section-label">Tenant SDN: OVN and the edge</p>
+    <div class="stack">
+      <div class="banner">
+        <strong>Key point:</strong> OVN is not an edge firewall. It gives a cloud distributed L3/L4 security groups and a NAT gateway, and leaves inspection to a firewall on the physical side of that gateway. Lambda hires for OVN-style SDN <em>and</em> NGFW policy automation in the same role, which suggests that is how Lambda's cloud is built. <span class="tag tag-inferred">Inferred</span>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>What the evidence says about Lambda</h2>
+          <div class="prose">
+            <ul>
+              <li><strong>SDN hiring:</strong> the Senior Software Engineer - SDN post (Oct 7, 2026) asks for "SDN platforms using technologies such as OpenStack Neutron, OVN, or similar network virtualization frameworks", next to "routing, security groups, overlays, peering". <span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://jobs.ashbyhq.com/Lambda/80953585-1ef8-4073-91fb-75888a61f8c6" target="_blank" rel="noopener">job post</a></li>
+              <li><strong>Same post:</strong> "Experience integrating and automating policy and configuration for Next-Generation Firewalls (NGFW)". The SDN team owns the firewall policy pipeline too. <span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://jobs.ashbyhq.com/Lambda/80953585-1ef8-4073-91fb-75888a61f8c6" target="_blank" rel="noopener">job post</a></li>
+              <li><strong>What it does not say:</strong> the post lists OVN as an example of experience Lambda would accept. It does not say Lambda runs OVN, and no Lambda doc names its SDN. That Lambda's tenant networking is Neutron/OVN-based is <span class="tag tag-inferred">Inferred</span>.</li>
+              <li><strong>Lambda Cloud firewall looks like security groups:</strong> allow-only inbound rules by TCP/UDP port and source, with only ICMP and SSH allowed by default, and up to 100 global rules per workspace. That matches the Neutron security-group model below. <span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://docs.lambda.ai/public-cloud/firewalls/" target="_blank" rel="noopener">Lambda docs</a></li>
+              <li><strong>Physical edge is FortiGate:</strong> the Private Cloud VPN is FortiClient SSL-VPN, and the Senior Network Engineer post asks for NGFW experience, "e.g. Fortigate". <span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://docs.lambda.ai/private-cloud/accessing-private-cloud/" target="_blank" rel="noopener">Lambda docs</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h2>How OVN clouds handle the edge</h2>
+          <div class="prose">
+            <p>From the <a href="https://docs.redhat.com/en/documentation/red_hat_openstack_platform/16.1/html/networking_guide/networking-overview_rhosp-network" target="_blank" rel="noopener">Red Hat OpenStack Platform 16.1 Networking Guide</a> (vendor documentation, not specific to Lambda). <span class="tag tag-reported">Reported</span></p>
+            <ul>
+              <li><strong>OVN is the default:</strong> "Open Virtual Network (OVN) is the default mechanism driver used with ML2", and Red Hat plans to remove ML2/OVS in RHOSP 18.0 (&sect;1.3, &sect;1.5).</li>
+              <li><strong>Overlay, then gateway:</strong> tenant networks run in Geneve tunnels. "The encapsulation layer prevents VMs and containers connected to a logical network from communicating with nodes on physical networks", so OVN gateways forward "between tunnels and the physical network infrastructure" (&sect;1.7).</li>
+              <li><strong>NAT at the gateway:</strong> compute nodes steer "SNAT and DNAT through the active gateway node for a given router", and floating IPs "perform DNAT-SNAT to the associated private IP address" (&sect;2.6, &sect;4.12).</li>
+              <li><strong>Security groups:</strong> "virtual firewall rules that control ingress ... and egress ... at the port level", with "a default deny policy" and allow rules only (&sect;1.1). OVN compiles them into per-port logical flows with L2 port security, ACL, and conntrack (stateful) stages that run on every compute node (&sect;6.9).</li>
+              <li><strong>Firewalls stay physical:</strong> "Traffic between VLANs travels through a router where you can implement firewalls", and VLAN networks reach "dedicated servers, firewalls, load balancers and other network infrastructure" (&sect;3.1, &sect;1.4).</li>
+              <li><strong>"Edge" in OVN docs means edge sites:</strong> routed provider networks "are typically used in edge deployments" (distributed sites with many L2 segments), not perimeter security (&sect;16.1).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Edge functions: what OVN covers and what's left for a firewall</h2>
+        <div class="table-wrap">
+          <table class="scoreboard-table">
+            <thead>
+              <tr><th>Edge function</th><th>What OVN provides</th><th>What it leaves open</th><th>PANW fit</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ingress / egress addressing</td>
+                <td>Gateway chassis do SNAT for tenant egress and DNAT for floating IPs (&sect;2.6, &sect;4.12).</td>
+                <td>Translation only. Nothing inspects the flows once they are translated.</td>
+                <td>NGFW on the provider/external network, north of the gateway chassis: the existing perimeter tier (PA-5500 / PA-7500). <span class="tag tag-inferred">Inferred</span></td>
+              </tr>
+              <tr>
+                <td>Port-level filtering</td>
+                <td>Stateful, default-deny allow lists per port, matched on protocol, port, and CIDR (&sect;1.1, &sect;6.9).</td>
+                <td>No App-ID, threat prevention, URL/DNS filtering, TLS decryption, or user identity. Lambda Cloud's rules are capped at 100 per workspace.</td>
+                <td>Keep security groups for the distributed allow list and add inspection where traffic crosses the edge. <span class="tag tag-inferred">Inferred</span></td>
+              </tr>
+              <tr>
+                <td>Tenant isolation</td>
+                <td>Logical switches and routers on a Geneve overlay, with address spaces that can overlap (&sect;1.4, &sect;1.7).</td>
+                <td>Isolation is segmentation, not inspection. Nothing logs or inspects traffic between tenants' networks.</td>
+                <td>Matches the 1CC "logical segmentation" gap above. It is evidence for enterprise buyers, not a GPU-fabric firewall. <span class="tag tag-inferred">Inferred</span></td>
+              </tr>
+              <tr>
+                <td>Gateway HA</td>
+                <td>Automatic L3 HA across gateway nodes, with BFD running over the Geneve tunnels (&sect;2.6).</td>
+                <td>"This BFD monitoring mechanism only works for link failures, not for routing failures", and "External network failures are not detected" (&sect;2.6).</td>
+                <td>An HA firewall pair with path monitoring on the DIA uplinks covers the external failures OVN can't see. <span class="tag tag-inferred">Inferred</span></td>
+              </tr>
+              <tr>
+                <td>Bare metal and SR-IOV</td>
+                <td>OVN's built-in DHCP and gateway routing serve VM ports.</td>
+                <td>As of RHOSP 16.1, OVN DHCP "can not provision baremetal nodes", and north-south routing on SR-IOV VF ports on VLAN tenant networks "does not work" (&sect;2.7).</td>
+                <td>Consistent with Lambda provisioning bare metal from its own BlueField DPUs instead of the SDN. GPU nodes probably sit outside OVN's enforcement, so the DPU and the physical edge are the control points. <span class="tag tag-inferred">Inferred</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Talk track: an OVN cloud already has a distributed L3/L4 firewall, so don't pitch PANW as a replacement for security groups. Pitch it as the inspection tier at the gateway, where the SDN team already automates NGFW policy. The question for Lambda is whether that automation drives FortiGate today and whether PAN-OS APIs (Panorama / Strata Cloud Manager, dynamic address groups fed by tenant metadata) would fit their pipeline better.</p>
       </div>
     </div>
   </main>
