@@ -17,7 +17,7 @@ Internal PANW account research for **Lambda AI** (GPU cloud), used by a sales en
 | Path | What |
 |---|---|
 | `.github/workflows/pages.yml` | GitHub Pages deploy (copies `site/` → `_site`) |
-| `site/` | Static 7-page front end: `index`, `global-strategy`, `architecture`, `nvidia-gear`, `positioning`, `identity`, `resources` |
+| `site/` | Static 8-page front end: `index`, `global-strategy`, `architecture`, `nvidia-gear`, `positioning`, `identity`, `resources`, `easm-report` (embeds one access-restricted Google Drive file via its `/preview` URL) |
 | `corpus/research/*.md` | Hand-collected evidence the crawler can't get (DNS, Ashby job posts, SafeBase trust-portal control text), dated in the filename |
 | `corpus/{docs,blog,site}/*.md` | Plain-text crawl of docs.lambda.ai and lambda.ai (from sitemaps). Grep this before searching the web. |
 | `corpus/github/<org>.json` | Repo listings for `lambdal` and `LambdaLabsML` (stars, description, last push) |
@@ -25,6 +25,7 @@ Internal PANW account research for **Lambda AI** (GPU cloud), used by a sales en
 | `tools/crawl.py` | Stdlib-only crawler (robots.txt respected, 1 req/s) |
 | `Lambda *.pdf` | Mike's own topology diagrams. Copies and PNG renders live in `site/assets/diagrams/`. |
 | `Lambda_PANW_Security_Overview.pptx` | Untracked deck. Not linked from `site/`. The repo is public, so ask before committing it. |
+| `Red_Hat_OpenStack_Platform-16.1-Networking_Guide-en-US.pdf` | Untracked, not gitignored (2 MB public Red Hat doc). Source for the section numbers cited in the Architecture page's OVN analysis. Use `pdftotext -layout` to search it. Ask before committing it. |
 
 ## Commands
 
@@ -43,7 +44,7 @@ To crawl a new source, add its sitemap to `SITEMAPS` or an org to `GITHUB_ORGS` 
 ## Site conventions
 
 - **The UI is copied from `~/ai_sec_by_design`** (Prisma AIRS look: cyan/purple gradient, Inter font). `site/assets/css/styles.css` is that file unchanged, plus a block at the end marked "Lambda account site additions" (`.tag-*` confidence pills, `.prose`, `.two-col`, `.link-grid`/`.link-card`, `.table-wrap`, mobile nav wrap, and `.stat-row`/`.timeline` ported from `~/nebius` for the Global Strategy page). Tables reuse the template's `.scoreboard-table`.
-- **No templating:** nav and footer are copy-pasted into all 7 pages. Each page's `.nav-links` lists the *other* pages (Home appears on every page except `index.html`). Edit all 7 files when changing nav.
+- **No templating:** nav and footer are copy-pasted into all 8 pages. Each page's `.nav-links` lists the *other* pages (Home appears on every page except `index.html`). Edit all 8 files when changing nav.
 - Stylesheet is linked as `styles.css?v=2`. Bump it on every page together after CSS edits.
 - **Every factual claim carries a source link and a confidence tag**: `tag-confirmed` (Lambda-owned page), `tag-reported` (third-party or secondhand), `tag-inferred` (our reasoning). PANW performance numbers come from reseller-hosted datasheet mirrors and are flagged as needing confirmation against official datasheets.
 
