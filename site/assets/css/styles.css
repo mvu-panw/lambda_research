@@ -500,3 +500,32 @@ footer {
 .timeline li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); margin: 0 !important; }
 .timeline li:last-child { border-bottom: none; }
 .timeline .when { color: var(--cyan); font-weight: 600; font-size: 0.82rem; }
+
+/* Nav dropdown ("Current Architecture and Estate"); opens on hover or keyboard/tap focus, no JS */
+nav .nav-links { align-items: center; }
+.nav-dropdown { position: relative; }
+.nav-dd-toggle {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--muted); font-family: var(--font); font-size: 0.875rem; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-dropdown:hover .nav-dd-toggle,
+.nav-dropdown:focus-within .nav-dd-toggle,
+.nav-dropdown.active .nav-dd-toggle { color: var(--cyan); }
+.nav-dd-menu {
+  display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  min-width: 220px; padding-top: 10px; z-index: 110;
+}
+.nav-dd-menu::before {
+  content: ""; position: absolute; inset: 10px 0 0 0; z-index: -1;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+}
+.nav-dropdown:hover .nav-dd-menu,
+.nav-dropdown:focus-within .nav-dd-menu { display: flex; flex-direction: column; }
+nav .nav-links .nav-dd-menu a { display: block; padding: 10px 16px; white-space: nowrap; }
+nav .nav-links .nav-dd-menu a.active { color: var(--cyan); }
+.embed-actions { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+@media (max-width: 860px) {
+  .nav-dd-menu { left: 0; transform: none; }
+}
