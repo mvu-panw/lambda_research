@@ -53,27 +53,39 @@
           </tr>
           <tr>
             <td>Lambda shared cloud edge<br /><span class="note">1CC + on-demand, multi-tenant DIA aggregation, Hyperscale / GB300 sites</span></td>
-            <td><strong>PA-7500</strong> chassis</td>
-            <td>1,440 Gbps threat prevention, 1,500 Gbps FW for the full system. 250 Gbps TP per DPC-A card. 8&times; QSFP-DD 400/100/40G per NPC.</td>
-            <td>Terabit-class inspection at one logical point, scaled by adding cards. It matches 400G-and-up DIA at gigawatt-scale sites. Use vsys/zones for tenant-aware policy on the shared edge.</td>
+            <td><strong>PA-5580</strong> HA pair</td>
+            <td>300 Gbps threat prevention, 375 Gbps FW (appmix, PAN-OS 12.1). 170 Gbps IPsec. 99M sessions, 3.3M new sessions/s. <span class="tag tag-reported">400G QSFP-DD ports</span></td>
+            <td>Same platform as the per-customer perimeters, so one hardware standard and one set of spares across both edges. Full threat prevention on multi-tenant DIA. Scale past one pair with NGFW clustering (PA-5500 datasheet). Use vsys/zones for tenant-aware policy on the shared edge.</td>
           </tr>
           <tr>
-            <td>Management firewall<br /><span class="note">mgmt &harr; in-band, BMC / DPU / switch mgmt</span></td>
-            <td><strong>PA-3440</strong> (PA-1400 for small builds)</td>
-            <td>30.2 Gbps FW (appmix). TP figures in sources range from 11 to 18.8 Gbps.</td>
-            <td>Low bandwidth, high consequence. BMC and DPU access is how a tenant compromise turns into a platform compromise. App-ID on IPMI/Redfish/SSH plus User-ID for Lambda operators.</td>
+            <td>Lambda Management Networks (LMN) Large<br /><span class="note">mgmt &harr; in-band, BMC / DPU / switch mgmt</span></td>
+            <td><strong>PA-5540</strong> HA pair</td>
+            <td>90 Gbps threat prevention, 150 Gbps FW (appmix, PAN-OS 12.1). 80 Gbps IPsec. 39M sessions, 1.33M new sessions/s.</td>
+            <td>Low bandwidth, high consequence. BMC and DPU access is how a tenant compromise turns into a platform compromise. App-ID on IPMI/Redfish/SSH plus User-ID for Lambda operators. Same PA-5500 platform as the edge.</td>
+          </tr>
+          <tr>
+            <td>Lambda Management Networks (LMN) Small<br /><span class="note">smaller sites and clusters</span></td>
+            <td><strong>PA-5510</strong> HA pair</td>
+            <td>2RU. 6&times; 40/100G QSFP28, 8&times; 10/25G SFP28, 12&times; 10G SFP+, 8&times; 10G copper, plus 2&times; 100G HSCI ports for HA. 1,125 W max. Needs PAN-OS 12.2.2+. Throughput not yet published. <span class="tag tag-reported">throughput pending datasheet</span></td>
+            <td>Same management role and policy as LMN Large on a smaller, lower-cost box: 2RU and about a third of the PA-5540's 3,100 W max power, with six 100G ports. It keeps the PA-5500 family and one PAN-OS policy model across both site sizes.</td>
           </tr>
           <tr>
             <td>Out-of-band firewall<br /><span class="note">cellular backup, "no general routing"</span></td>
-            <td><strong>PA-415-5G</strong></td>
-            <td>1.5 Gbps FW, 0.8 Gbps TP, integrated 5G</td>
-            <td>Lambda's design already calls for cellular OOB. This model is one box instead of a firewall plus a separate modem.</td>
+            <td><strong>PA-1410</strong></td>
+            <td>4.5 Gbps threat prevention, 8.5 Gbps FW (appmix, PAN-OS 12.1). 4.1 Gbps IPsec. 945K sessions, 100K new sessions/s. 4&times; 10G SFP+, 6&times; 1G SFP, 12&times; copper.</td>
+            <td>Right-sized for OOB, with enough copper and SFP ports to terminate the OOB switch and circuits on one box. It has no built-in cellular, so Lambda's cellular OOB uplink stays on a separate router or modem in front of it.</td>
+          </tr>
+          <tr>
+            <td>In-band management firewall<br /><span class="note">operator, provisioning, and control-plane access over the production network</span></td>
+            <td><strong>PA-3430</strong></td>
+            <td>15 Gbps threat prevention, 29 Gbps FW (appmix, PAN-OS 12.1). 12 Gbps IPsec. 2.5M sessions, 240K new sessions/s. 2&times; 40/100G QSFP28, 4&times; 25G SFP28, 10&times; 10G SFP+, 12&times; 10G copper.</td>
+            <td>Management traffic that rides the in-band network (SSH, APIs, provisioning, and cluster control plane to hosts) needs the same App-ID and User-ID control as the dedicated management networks, at modest bandwidth. 100G uplinks drop straight into the in-band Ethernet, and the same PAN-OS policy model carries over.</td>
           </tr>
           <tr>
             <td>GPU host / tenant edge (optional)</td>
-            <td><strong>Prisma AIRS on BlueField-3</strong></td>
-            <td>Designed for roughly <strong>1&ndash;5 Gbps</strong> per DPU (inference and OT traffic). Requires B3220, DOCA 3.x, and DPF/K8s.</td>
-            <td>Lambda already runs BlueField in zero-trust mode and owns the DPU (<a href="https://lambda.ai/blog/lambda-bare-metal-instances" target="_blank" rel="noopener">blog</a>), so this is a <strong>platform service Lambda operates</strong>, not a tenant add-on. Per-node zero-trust for <strong>inference endpoints and 1CC head nodes</strong> (SSH/Jupyter exposed by default), with no host CPU tax. <strong>Not</strong> a training-path product, so don't pitch it as one. Roadmap: Lambda's own <a href="https://lambda.ai/vr-200" target="_blank" rel="noopener">Vera Rubin page</a> says BlueField-4 "enforces zero-trust security isolation" (H2 2026). PANW has said AIRS is heading to BlueField-4 (800 Gb/s).</td>
+            <td><strong>Prisma AIRS on BlueField-4</strong></td>
+            <td>BlueField-4: 800 Gb/s DPU, shipping with Vera Rubin NVL72 (H2 2026). PANW has said AIRS is heading to BlueField-4, but has not published per-DPU inspection numbers. <span class="tag tag-reported">roadmap</span> Today's AIRS on BlueField-3 is designed for roughly 1&ndash;5 Gbps per DPU.</td>
+            <td>Lambda already runs BlueField in zero-trust mode and owns the DPU (<a href="https://lambda.ai/blog/lambda-bare-metal-instances" target="_blank" rel="noopener">blog</a>), so this is a <strong>platform service Lambda operates</strong>, not a tenant add-on. Per-node zero-trust for <strong>inference endpoints and 1CC head nodes</strong> (SSH/Jupyter exposed by default), with no host CPU tax. <strong>Not</strong> a training-path product, so don't pitch it as one. Lambda's own <a href="https://lambda.ai/vr-200" target="_blank" rel="noopener">Vera Rubin page</a> says BlueField-4 "enforces zero-trust security isolation" (H2 2026), so BlueField-4 is the DPU Lambda's next fleet ships with.</td>
           </tr>
           <tr>
             <td>SOC / visibility</td>
@@ -84,7 +96,7 @@
         </tbody>
       </table>
     </div>
-    <p class="note" style="margin-bottom:40px;">Sources: <a class="src" href="https://cdn.blueally.com/paloguard/datasheets/pa-5500-series.pdf" target="_blank" rel="noopener">PA-5500 datasheet (mirror)</a> &middot; <a class="src" href="https://www.corporatearmor.com/wp-content/uploads/2025/05/pa-7500-ds.pdf" target="_blank" rel="noopener">PA-7500 datasheet (mirror)</a> &middot; <a class="src" href="https://docs.paloaltonetworks.com/prisma-airs/ai-runtime-security/airs-vm-firewall/nvidia-bluefield3-to-secure-ai-factories" target="_blank" rel="noopener">Prisma AIRS on BlueField-3</a> &middot; <a class="src" href="https://www.paloaltonetworks.com/blog/2026/01/support-nvidia-enterprise-ai-factory/" target="_blank" rel="noopener">PANW + NVIDIA AI Factory</a> &middot; <a class="src" href="https://www.paloaltonetworks.com/resources/datasheets/pa-3400-series" target="_blank" rel="noopener">PA-3400 datasheet</a>. Datasheet figures come from reseller-hosted PDFs. Confirm against the official PANW datasheets before quoting to the customer. PA-3440, PA-415-5G, and 400G port figures are reseller-sourced only.</p>
+    <p class="note" style="margin-bottom:40px;">Sources: <a class="src" href="https://cdn.blueally.com/paloguard/datasheets/pa-5500-series.pdf" target="_blank" rel="noopener">PA-5500 datasheet (mirror)</a> &middot; <a class="src" href="https://www.paloaltonetworks.com/resources/datasheets/pa-5500-series" target="_blank" rel="noopener">PA-5500 datasheet</a> &middot; <a class="src" href="https://www.paloaltonetworks.com/blog/network-security/expanding-our-5th-gen-hardware-firewalls-built-for-ai-scale-and-quantum-resilience/" target="_blank" rel="noopener">PA-5510/5520/5530 launch (Oct 2026)</a> &middot; <a class="src" href="https://docs.paloaltonetworks.com/hardware/pa-5500-hardware-reference" target="_blank" rel="noopener">PA-5500 hardware reference</a> &middot; <a class="src" href="https://www.paloaltonetworks.com/resources/datasheets/pa-1400-series" target="_blank" rel="noopener">PA-1400 datasheet</a> &middot; <a class="src" href="https://www.paloaltonetworks.com/resources/datasheets/pa-3400-series" target="_blank" rel="noopener">PA-3400 datasheet</a> &middot; <a class="src" href="https://docs.paloaltonetworks.com/prisma-airs/ai-runtime-security/airs-vm-firewall/nvidia-bluefield3-to-secure-ai-factories" target="_blank" rel="noopener">Prisma AIRS on BlueField-3</a> &middot; <a class="src" href="https://www.paloaltonetworks.com/blog/2026/01/support-nvidia-enterprise-ai-factory/" target="_blank" rel="noopener">PANW + NVIDIA AI Factory</a>. Confirm figures against the latest official PANW datasheets before quoting to the customer. PA-5540, PA-5580, PA-1410, and PA-3430 figures match the PAN-OS 12.1 datasheet tables. PA-5510 hardware specs come from the PA-5500 Hardware Reference (Sep 2026). Its throughput and the 400G port count are not yet confirmed.</p>
 
     <p class="section-label">Why not the alternatives</p>
     <div class="two-col" style="margin-bottom:40px;">
@@ -110,7 +122,7 @@
           <ol>
             <li><strong>"We never touch your GPU fabric."</strong> Every enforcement point is north-south. Training throughput is unaffected by design.</li>
             <li><strong>"Line rate with everything turned on."</strong> PA-5580 gives 300 Gbps of threat prevention against 2&times;100G DIA. The datasheet number is the security-on number, not a firewall-only number.</li>
-            <li><strong>"One OS, edge to OOB."</strong> The same PAN-OS and Strata Cloud Manager across the PA-7500 shared edge, PA-5500 per-customer perimeters, PA-3400 management, and PA-415-5G OOB. One policy model for a lean infrastructure team across 15 named regions.</li>
+            <li><strong>"One OS, edge to OOB."</strong> The same PAN-OS and Strata Cloud Manager across PA-5580 shared and per-customer edges, PA-5540/PA-5510 for the Lambda Management Networks, PA-1410 OOB, and PA-3430 in-band management. One policy model for a lean infrastructure team across 15 named regions.</li>
             <li><strong>"Your VPN migration is happening anyway."</strong> FortiOS 7.6.3 removed SSL-VPN tunnel mode. Moving to GlobalProtect (IPsec, SSO/MFA, posture checks) is the same project effort with a better outcome than a password-only client.</li>
             <li><strong>"Sell security, don't just buy it."</strong> Lambda's cloud firewall is L4 port/CIDR only. PANW on the shared edge, and AIRS on DPUs, could become a premium tenant security tier for enterprise AI buyers who need it for procurement.</li>
           </ol>
@@ -125,7 +137,7 @@
               <li><strong>"Firewalls slow down training."</strong> Agreed, which is why none go in the training path. IB/RoCE stays untouched, and we size only the DIA edge, at line rate with threat prevention on.</li>
               <li><strong>"FortiGate is cheaper per Gbps."</strong> Compare security-on throughput, not firewall-only. Count the cost of an SSL-VPN CVE on a GPU cloud: CVE-2024-21762 (CVSS 9.6) was listed in CISA KEV in February 2024, and CVE-2022-42475 and CVE-2023-27997 were both exploited as zero-days.</li>
               <li><strong>"Our customers manage their own policy."</strong> Keep that model: each Private Cloud gets its own PA-5500 pair and the customer administers policy, matching the "customer-controlled policy" language in Lambda's posture doc. Lambda keeps platform guardrails through central management. (Confirm the multi-tenant admin design with a PANW specialist.)</li>
-              <li><strong>"We're a lean team."</strong> One OS and one management plane across four tiers, with zero-touch provisioning for built-to-spec clusters.</li>
+              <li><strong>"We're a lean team."</strong> One OS and one management plane across every firewall tier, with zero-touch provisioning for built-to-spec clusters.</li>
               <li><strong>"Government and air-gapped deals need something different."</strong> Lambda sells air-gapped Superclusters to DoD customers (Space Force, Army, Air Force, CENTCOM). PA-Series hardware runs fully on-prem, managed by Panorama with offline content updates. Bring in the PANW federal team on certifications.</li>
             </ul>
           </div>
