@@ -17,7 +17,7 @@ Internal PANW account research for **Lambda AI** (GPU cloud), used by a sales en
 | Path | What |
 |---|---|
 | `.github/workflows/pages.yml` | GitHub Pages deploy (copies `site/` → `_site`) |
-| `site/` | Static 9-page front end: `index`, `global-strategy`, `architecture`, `nvidia-gear`, `identity`, `estate-mapping`, `positioning`, `resources`, `easm-report`. `easm-report` embeds an access-restricted Drive file (`/preview` URL) and `estate-mapping` an access-restricted Google Sheet (`/edit?rm=minimal`), each with an open-in-new-tab fallback |
+| `site/` | Static 10-page front end: `index`, `global-strategy`, `architecture`, `nvidia-gear`, `identity`, `estate-mapping`, `positioning`, `xdr-pov`, `resources`, `easm-report`. `easm-report` embeds an access-restricted Drive file (`/preview` URL); `estate-mapping` and `positioning` each embed an access-restricted Google Sheet (`/edit?rm=minimal`). Every embed has an open-in-new-tab fallback |
 | `corpus/research/*.md` | Hand-collected evidence the crawler can't get (DNS, Ashby job posts, SafeBase trust-portal control text), dated in the filename |
 | `corpus/{docs,blog,site}/*.md` | Plain-text crawl of docs.lambda.ai and lambda.ai (from sitemaps). Grep this before searching the web. |
 | `corpus/github/<org>.json` | Repo listings for `lambdal` and `LambdaLabsML` (stars, description, last push) |
@@ -26,6 +26,7 @@ Internal PANW account research for **Lambda AI** (GPU cloud), used by a sales en
 | `Lambda *.pdf` | Mike's own topology diagrams. Copies and PNG renders live in `site/assets/diagrams/`. |
 | `Lambda_PANW_Security_Overview.pptx` | Untracked deck. Not linked from `site/`. The repo is public, so ask before committing it. |
 | `Red_Hat_OpenStack_Platform-16.1-Networking_Guide-en-US.pdf` | Untracked, not gitignored (2 MB public Red Hat doc). Source for the section numbers cited in the Architecture page's OVN analysis. Use `pdftotext -layout` to search it. Ask before committing it. |
+| `xdr_pov/` | **Gitignored, internal.** Cortex XDR POV working files (plan and internal progress tracker). Never copy their content into `site/`, `corpus/`, or this file: the repo is public. `site/xdr-pov.html` is the public-safe summary (no partner names, dates, or task statuses). |
 
 ## Commands
 
@@ -44,7 +45,7 @@ To crawl a new source, add its sitemap to `SITEMAPS` or an org to `GITHUB_ORGS` 
 ## Site conventions
 
 - **The UI is copied from `~/ai_sec_by_design`** (Prisma AIRS look: cyan/purple gradient, Inter font). `site/assets/css/styles.css` is that file unchanged, plus a block at the end marked "Lambda account site additions" (`.tag-*` confidence pills, `.prose`, `.two-col`, `.link-grid`/`.link-card`, `.table-wrap`, mobile nav wrap, and `.stat-row`/`.timeline` ported from `~/nebius` for the Global Strategy page). Tables reuse the template's `.scoreboard-table`.
-- **No templating:** nav and footer are copy-pasted into all 9 pages. Edit all 9 files when changing nav. Top-level `.nav-links` lists the *other* pages (Home appears on every page except `index.html`). The **Current Architecture and Estate** dropdown (`.nav-dropdown`, CSS-only: opens on `:hover`/`:focus-within`) always lists all four subpages (`architecture`, `nvidia-gear`, `identity`, `estate-mapping`). On a subpage, its own link gets `class="active" aria-current="page"` and the `.nav-dropdown` gets `active`.
+- **No templating:** nav and footer are copy-pasted into all 10 pages. Edit all 10 files when changing nav. Top-level `.nav-links` lists the *other* pages (Home appears on every page except `index.html`). The **Current Architecture and Estate** dropdown (`.nav-dropdown`, CSS-only: opens on `:hover`/`:focus-within`) always lists all four subpages (`architecture`, `nvidia-gear`, `identity`, `estate-mapping`). On a subpage, its own link gets `class="active" aria-current="page"` and the `.nav-dropdown` gets `active`.
 - Stylesheet is linked as `styles.css?v=3`. Bump it on every page together after CSS edits.
 - **Every factual claim carries a source link and a confidence tag**: `tag-confirmed` (Lambda-owned page, Lambda job post, or a primary regulatory filing such as an SEC S-1), `tag-reported` (third-party or secondhand), `tag-inferred` (our reasoning). PANW performance numbers come from reseller-hosted datasheet mirrors and are flagged as needing confirmation against official datasheets.
 
@@ -66,6 +67,15 @@ To crawl a new source, add its sitemap to `SITEMAPS` or an org to `GITHUB_ORGS` 
 - Lambda moved to `lambda.com` on Nov 5, 2026; `lambda.ai`, `docs.lambda.ai`, `cloud.lambda.ai`, and `trust.lambda.ai` redirect. Official domains list: `corpus/site/lambda.ai__site-and-email-domains.md`. Sitemaps now list `lambda.com` URLs; `crawl.py`'s `slug()` maps them back to `lambda.ai__` filenames so the corpus doesn't duplicate. Corpus filenames and site links still use the `.ai` URLs; they redirect. The trust portal is SafeBase; its Auth0/Drata strings belong to SafeBase, not Lambda.
 
 ## Research tooling
+
+**PANW fact-checking.** `/panw <question or claim>` (`.claude/skills/panw/`) validates PANW product facts, and the `panw-researcher` subagent (`.claude/agents/`) handles multi-page questions. Both use the shared search engine in `~/palo_guide/expert` (SQLite FTS5 over ~47k crawled docs.paloaltonetworks.com and cortex-docs pages plus the palo_guide PDFs). The corpus is not copied here: it is ~575 MB and this repo is public. `.mcp.json` registers the Cortex GitBook MCP server (`cortex-docs`) as a live fallback. To refresh the XDR slice of the corpus:
+
+```bash
+cd ~/palo_guide/expert
+.venv/bin/python crawl.py --site cortex --product cortex-xdr,cortex-xdr-agent,linux-kernel-versions,xdr-api --refresh
+.venv/bin/python index.py
+```
+
 
 Lambda's job board is readable without JS at `https://api.ashbyhq.com/posting-api/job-board/lambda` (`descriptionPlain` per job). Okta tenant existence: `https://<name>.okta.com/.well-known/okta-organization` returns JSON only for real tenants.
 

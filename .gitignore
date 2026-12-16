@@ -4,3 +4,6 @@ __pycache__/
 Palo Alto Networks Resources/
 # Fortinet public docs (competitive reference); FortiOS admin guide is 148 MB, over GitHub limit
 fortinet resources/
+
+# Internal XDR POV plan and tracker (customer/partner confidential); repo is public
+xdr_pov/
