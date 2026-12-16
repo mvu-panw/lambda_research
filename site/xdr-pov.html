@@ -33,152 +33,38 @@
   <main>
     <div class="page-header">
       <h1>Cortex XDR POV</h1>
-      <p>What the Cortex XDR proof of value has to prove in Lambda's environment, and how it runs. Started December 2026.</p>
+      <p>POV tenant access and progress tracker.</p>
+    </div>
+
+    <div class="embed-actions">
+      <a class="btn" href="https://e635378.xdr.us.paloaltonetworks.com/dashboard" target="_blank" rel="noopener">Launch XDR POV tenant &#8599;</a>
     </div>
 
     <div class="banner">
-      <strong>Bottom line:</strong> Lambda's fleet is overwhelmingly <strong>Ubuntu 22.04 LTS GPU servers</strong> carrying the NVIDIA driver, CUDA, and container toolkit. Lambda already runs an EDR, a SIEM, and SOAR, with detection-as-code. The POV therefore has to prove three things: the Linux agent is supported on Lambda's exact kernels, it coexists with the GPU stack and the incumbent agent without hurting workload performance, and Lambda's detection and response team gets better investigation and response from it. Lambda's shared-responsibility docs put security instrumentation of customer-dedicated nodes on the customer, so the POV scope is <strong>Lambda's own estate</strong>, not tenant workloads. <span class="tag tag-inferred">Inferred</span>
+      <strong>Can't see a sheet?</strong> Sign in to Google with an account it's shared with.
+      Some browsers block the sign-in inside embeds; the <strong>Open in new tab</strong> buttons always work.
+      The tenant requires its own Cortex login.
     </div>
 
-    <p class="section-label">Lambda's environment: what the agent has to fit</p>
-    <div class="card table-wrap" style="padding:8px 8px;margin-bottom:16px;">
-      <table class="scoreboard-table">
-        <thead>
-          <tr><th>Area</th><th>What Lambda runs</th><th>Why it matters for XDR</th><th>Confidence</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Cloud instance OS</td>
-            <td>Every On-Demand instance runs <strong>Ubuntu 22.04 LTS</strong> by default, with Lambda Stack preinstalled: NVIDIA driver, CUDA, cuDNN, NCCL, and the NVIDIA container toolkit.</td>
-            <td>Agent support has to be checked against the specific Ubuntu kernels Lambda ships, and the agent has to coexist with the NVIDIA kernel driver.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://docs.lambda.ai/public-cloud/on-demand/" target="_blank" rel="noopener">docs</a></td>
-          </tr>
-          <tr>
-            <td>1-Click Clusters</td>
-            <td>All 1CC nodes ship with Ubuntu 22.04 LTS and Lambda Stack (NCCL, Open MPI, PyTorch, OFED).</td>
-            <td>Same kernel and driver question, plus InfiniBand/OFED drivers on the node. Performance has to be benchmarked under real distributed training.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://docs.lambda.ai/public-cloud/1-click-clusters/" target="_blank" rel="noopener">docs</a></td>
-          </tr>
-          <tr>
-            <td>Shared responsibility</td>
-            <td>1CC: "Customers are responsible for all security instrumentation and monitoring of their management and compute nodes." Private Cloud: the customer owns OS-level security and monitoring.</td>
-            <td>Lambda can't simply put an agent on tenant nodes. The POV covers Lambda-operated systems. Offering XDR to Lambda's customers would be a separate platform conversation.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://docs.lambda.ai/public-cloud/1-click-clusters/security-posture/" target="_blank" rel="noopener">1CC</a> <a class="src" href="https://docs.lambda.ai/private-cloud/security-posture/" target="_blank" rel="noopener">Private Cloud</a></td>
-          </tr>
-          <tr>
-            <td>Endpoints today</td>
-            <td>MDM plus an EDR on Mac, Windows, and Linux workstations (vendors not named).</td>
-            <td>There is an incumbent agent, so coexistence (or a staged replacement) is a POV test item.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://jobs.ashbyhq.com/Lambda/8d2158d9-9785-4a2a-87ea-5690ff0cabe5" target="_blank" rel="noopener">job post</a></td>
-          </tr>
-          <tr>
-            <td>Detection &amp; response</td>
-            <td>SIEM, EDR, and SOAR (vendors not named). Detection rules written in Sigma, YARA, and Falco and managed as code. SOAR playbooks that isolate assets and revoke credentials.</td>
-            <td>The D&amp;R team will judge XDR on query depth, correlation, and automated response, not on the alert console alone.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://jobs.ashbyhq.com/Lambda/ee553f81-7e7c-4646-8434-ec684e10a557" target="_blank" rel="noopener">job post</a></td>
-          </tr>
-          <tr>
-            <td>Managed Kubernetes</td>
-            <td>Lambda offers managed Kubernetes on its GPU clusters.</td>
-            <td>Container and Kubernetes node coverage needs its own test cases if those clusters are in scope.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://docs.lambda.ai/managed-kubernetes/" target="_blank" rel="noopener">docs</a></td>
-          </tr>
-        </tbody>
-      </table>
+    <p class="section-label" style="margin-top:2rem;">POV progress tracker</p>
+    <div class="embed-actions">
+      <a class="btn btn-outline" href="https://docs.google.com/spreadsheets/d/1NIfrEp6sMc89JVnJE5sEY67-rXgNi2PZ/edit?usp=sharing&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">Open tracker in new tab &#8599;</a>
     </div>
+    <iframe
+      src="https://docs.google.com/spreadsheets/d/1NIfrEp6sMc89JVnJE5sEY67-rXgNi2PZ/preview"
+      title="POV progress tracker"
+      style="width:100%; height:80vh; min-height:500px; border:0; border-radius:12px; background:#fff;"
+      loading="lazy"></iframe>
 
-    <p class="section-label">How the POV runs</p>
-    <div class="card table-wrap" style="padding:8px 8px;margin-bottom:16px;">
-      <table class="scoreboard-table">
-        <thead>
-          <tr><th>Phase</th><th>Focus</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>0. Readiness</td><td>Asset inventory (OS builds, kernels, GPU drivers and CUDA), supported-configuration check, existing agents, connectivity, tenant access (SSO, MFA, RBAC), prevention profiles, rollback plan, performance thresholds.</td></tr>
-          <tr><td>1. Pilot</td><td>Representative OS and GPU pilot hosts. Verify the agent registers and sends telemetry, measure resource use, benchmark GPU workloads, check coexistence, run benign detection tests, test rollback.</td></tr>
-          <tr><td>2. Expanded deployment</td><td>Production groups and Linux servers, automated installation through provisioning, autoscaling, prevention tuning, false-positive review, ticketing and notifications.</td></tr>
-          <tr><td>3. Full rollout</td><td>Remaining eligible endpoints, policy inheritance, isolation and response tests, behavioral detection, XQL hunting, production performance benchmarks, onboarding of new assets.</td></tr>
-          <tr><td>4. POV outcomes</td><td>Demonstrate visibility, detection and prevention, investigation and correlation, and response against the agreed success criteria.</td></tr>
-          <tr><td>5&ndash;6. Enablement and handoff</td><td>Advanced hunting and XQL training, detection-engineering workshop, playbooks, incident-response simulation, final results and handoff.</td></tr>
-        </tbody>
-      </table>
+    <p class="section-label" style="margin-top:2rem;">XDR POV Plan</p>
+    <div class="embed-actions">
+      <a class="btn btn-outline" href="https://docs.google.com/spreadsheets/d/1TESADA77J0OLIdnJFwpqD-4FPQNJSTc0/edit?usp=sharing&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">Open plan in new tab &#8599;</a>
     </div>
-
-    <p class="section-label">PANW technical validation (Cortex XDR docs, checked December 15, 2026)</p>
-    <div class="card table-wrap" style="padding:8px 8px;margin-bottom:16px;">
-      <table class="scoreboard-table">
-        <thead>
-          <tr><th>Question</th><th>What the docs say</th><th>What it means for Lambda</th><th>Confidence</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Ubuntu support</td>
-            <td>Ubuntu <strong>22.04 LTS and 24.04 LTS</strong> are supported on both x86_64 and aarch64 by every agent version in the matrix: 9.4, 9.3, 9.2, 9.1, 9.1-CE, and 8.7-CE.</td>
-            <td>Lambda&rsquo;s default image (Ubuntu 22.04) is on the supported list. Grace Hopper and other Arm nodes are covered too.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/compatibility-matrix/readme/endpoint-operating-systems-supported/linux" target="_blank" rel="noopener">matrix</a></td>
-          </tr>
-          <tr>
-            <td>Host requirements</td>
-            <td>2.3 GHz dual-core CPU, <strong>4 GB RAM (8 GB recommended)</strong>, and 10 GB free for <code>/opt/traps</code>. The Cloud Optimized agent (9.4 and later) needs 2 GB RAM.</td>
-            <td>Trivial next to a GPU server, but the docs give minimums only, not measured overhead. Benchmark it in the pilot.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr-agent/9.4-cortex-xdr-agent-admin-guide/cortex-xdr-agent-for-linux/cortex-xdr-agent-for-linux-requirements" target="_blank" rel="noopener">agent 9.4</a></td>
-          </tr>
-          <tr>
-            <td>Kernel module vs. eBPF</td>
-            <td>Kernel Mode loads a Cortex kernel module that must match the running kernel. User Space mode uses eBPF instead (agent 7.7 or later, kernel 5.0 or later), and Kernel Mode agents can fall back to it. If neither mode&rsquo;s requirements are met, the agent runs asynchronously. Kernel Integrity Monitoring, Kernel Module Examination, and Local Privilege Escalation Protection are Kernel Mode only.</td>
-            <td>Every Lambda kernel build has to be checked against the Ubuntu kernel-module lists. Ubuntu 22.04 kernels are newer than 5.0, so eBPF mode is a fallback for hosts with custom kernels. <span class="tag tag-inferred">Inferred</span></td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/insights-and-tips-cortex-xdr/endpoint-and-cortex-xdr-agent-management/cortex-xdr-agent-linux-operation-modes" target="_blank" rel="noopener">modes</a> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr-agent/9.3/cortex-xdr-agent-for-linux" target="_blank" rel="noopener">capabilities</a> <a class="src" href="https://cortex-docs.paloaltonetworks.com/linux-kernel-versions/ubuntu" target="_blank" rel="noopener">kernel lists</a></td>
-          </tr>
-          <tr>
-            <td>Containers &amp; Kubernetes</td>
-            <td>The host agent protects containerized processes whatever the container runtime, with one license per server. On Kubernetes the agent runs as a <strong>DaemonSet</strong> from a console-generated YAML (Helm is also available). That needs agent 7.9 or later, a Cloud per Host license, and docker or containerd. Only the original, unedited YAML is supported.</td>
-            <td>Fits Lambda&rsquo;s managed Kubernetes if those nodes are in scope. Agent upgrades go through the cluster, not the console.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr-agent/9.1/cortex-xdr-agent-for-linux/install-the-cortex-xdr-agent-for-linux" target="_blank" rel="noopener">Linux install</a> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr-agent/9.2/cortex-xdr-agent-for-linux/install-the-cortex-xdr-agent-for-kubernetes-hosts" target="_blank" rel="noopener">K8s</a></td>
-          </tr>
-          <tr>
-            <td>Deployment at scale</td>
-            <td>Shell installer, or <code>.deb</code>/<code>.rpm</code> through apt or yum. Virtual Linux servers can install as <strong>temporary sessions</strong>, whose license returns to the pool after 90 minutes of inactivity. A scheduled cleanup job removes duplicate endpoint entries. Agent upgrades can be pushed to up to 5,000 endpoints at once or run automatically.</td>
-            <td>Fits Lambda&rsquo;s image-based provisioning. Short-lived instances shouldn&rsquo;t use up licenses.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr-agent/9.1/cortex-xdr-agent-for-linux/install-the-cortex-xdr-agent-for-linux" target="_blank" rel="noopener">install</a> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/protect-your-endpoints/install-and-manage-endpoints/manage-endpoint-protection/upgrade-cortex-xdr-agents" target="_blank" rel="noopener">upgrades</a></td>
-          </tr>
-          <tr>
-            <td>Network</td>
-            <td>Outbound HTTPS (443 by default) to the regional tenant FQDNs, with no inbound connection required. Those FQDNs should be excluded from SSL decryption. The Linux agent honors <code>https_proxy</code>. A Broker VM can proxy agents in networks with no direct internet access.</td>
-            <td>Needs egress rules on Lambda&rsquo;s FortiGate edge and its management networks. Out-of-band and air-gapped segments may need a Broker VM.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/onboard-cortex-xdr/deployment-steps/activate-cortex-xdr/enable-access-to-required-panw-resources" target="_blank" rel="noopener">resources</a> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/configure-cortex-xdr/cortex-xdr-data-sources/generic-on-premise-data-collectors/broker-vm-data-collector-applets/activate-local-agent-settings" target="_blank" rel="noopener">Broker VM</a></td>
-          </tr>
-          <tr>
-            <td>Response on Linux</td>
-            <td>Network isolation (agent 7.7 or later; needs <code>iptables</code>/<code>ip6tables</code>), Live Terminal (file explorer, process control, shell, Python), and remote script execution. Search and Destroy is not listed for Linux.</td>
-            <td>These are the actions Lambda&rsquo;s SOAR playbooks need ("isolate compromised assets"). Test isolation on Lambda&rsquo;s actual builds.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/insights-and-tips-cortex-xdr/endpoint-and-cortex-xdr-agent-management/endpoint-isolation-and-live-terminal" target="_blank" rel="noopener">isolation</a> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/detect-investigate-and-respond-to-threats/investigate-and-respond-to-cases/response-actions" target="_blank" rel="noopener">actions</a></td>
-          </tr>
-          <tr>
-            <td>Coexistence</td>
-            <td>Run Cortex XDR alongside the existing product only briefly. CPU and memory use add up while both run, so keep each batch&rsquo;s overlap to about one to two weeks before removing the legacy agent.</td>
-            <td>Plan the incumbent EDR overlap per batch, not fleet-wide.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/insights-and-tips-cortex-xdr/endpoint-and-cortex-xdr-agent-management/cortex-xdr-agent-migration" target="_blank" rel="noopener">migration</a></td>
-          </tr>
-          <tr>
-            <td>Hunting</td>
-            <td>XQL queries the <code>xdr_data</code> dataset, which holds all agent-collected endpoint and EDR data.</td>
-            <td>Gives Lambda&rsquo;s detection-as-code team a query language to evaluate against its Sigma and Falco workflow.</td>
-            <td><span class="tag tag-confirmed">Confirmed</span> <a class="src" href="https://cortex-docs.paloaltonetworks.com/cortex-xdr/reference-and-developer-docs/cortex-xdr-xql/build-xql-queries/how-to-build-xql-queries" target="_blank" rel="noopener">XQL</a></td>
-          </tr>
-          <tr>
-            <td>GPU, NVIDIA driver, CUDA</td>
-            <td><strong>Not documented.</strong> A search of the Cortex docs (December 15, 2026) found no guidance on GPU drivers, CUDA, or HPC workloads, and no measured Linux resource-usage figures.</td>
-            <td>Treat GPU coexistence and training-throughput impact as a POV test result, not a pre-sale claim.</td>
-            <td><span class="tag tag-inferred">Gap</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p class="section-label">Internal progress tracker</p>
-    <div class="banner">
-      The PANW progress tracker is access-restricted and will be embedded here once it is published to Google Sheets.
-    </div>
+    <iframe
+      src="https://docs.google.com/spreadsheets/d/1TESADA77J0OLIdnJFwpqD-4FPQNJSTc0/preview"
+      title="XDR POV Plan"
+      style="width:100%; height:80vh; min-height:500px; border:0; border-radius:12px; background:#fff;"
+      loading="lazy"></iframe>
   </main>
 
   <footer>

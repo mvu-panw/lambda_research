@@ -26,7 +26,7 @@ Internal PANW account research for **Lambda AI** (GPU cloud), used by a sales en
 | `Lambda *.pdf` | Mike's own topology diagrams. Copies and PNG renders live in `site/assets/diagrams/`. |
 | `Lambda_PANW_Security_Overview.pptx` | Untracked deck. Not linked from `site/`. The repo is public, so ask before committing it. |
 | `Red_Hat_OpenStack_Platform-16.1-Networking_Guide-en-US.pdf` | Untracked, not gitignored (2 MB public Red Hat doc). Source for the section numbers cited in the Architecture page's OVN analysis. Use `pdftotext -layout` to search it. Ask before committing it. |
-| `xdr_pov/` | **Gitignored, internal.** Cortex XDR POV working files (plan and internal progress tracker). Never copy their content into `site/`, `corpus/`, or this file: the repo is public. `site/xdr-pov.html` is the public-safe summary (no partner names, dates, or task statuses). |
+| `xdr_pov/` | **Gitignored, internal.** Cortex XDR POV working files (plan and internal progress tracker). Never copy their content into `site/`, `corpus/`, or this file: the repo is public. `site/xdr-pov.html` holds only a "Launch XDR POV tenant" button and access-restricted embeds of two POV sheets (Drive-hosted `.xlsx` files, so they embed via `/preview`). |
 
 ## Commands
 
